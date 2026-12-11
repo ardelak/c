@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Решения задач Декабрь: Сортировка и слияние</title>
+    <style>
+        :root{--ink:#17223B;--soft:#4B5670;--paper:#F3F1E7;--card:#fff;--amber:#B8791C;--deep:#8F5D12;--wash:#F1E1BE;--rule:#D8D1BC;--green:#3F7A56;--gw:#E1EEE6;--red:#9C3B2E;--rw:#F5E1DC;--sh:0 1px 2px rgba(23,34,59,.06),0 6px 20px rgba(23,34,59,.07)}
+        *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:4rem}
+        body{margin:0;background:var(--paper) radial-gradient(circle at 1px 1px,rgba(23,34,59,.05) 1px,transparent 0) 0 0/22px 22px;color:var(--ink);font:16.5px/1.7 'Karla',sans-serif}
+        h1,h2,h3{font-family:'Newsreader',serif;margin:0;line-height:1.2}p{margin:0 0 .9rem}
+        .top{position:sticky;top:0;z-index:5;background:rgba(243,241,231,.96);border-bottom:1px solid var(--rule);padding:.6rem 1.1rem;font:italic 600 1rem 'Newsreader',serif}
+        .wrap{max-width:900px;margin:0 auto;padding:0 1.5rem 5rem}
+        .hero{padding:2.5rem 0 1.5rem;text-align:center}.hero h1{font-size:2.8rem;font-style:italic;font-weight:500}.hero p{color:var(--soft)}
+        .obj{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:1.2rem 1.4rem;margin:1rem 0;box-shadow:var(--sh)}
+        .trail{position:relative;padding-left:2.6rem}.trail:before{content:"";position:absolute;left:1.05rem;top:.4rem;bottom:.4rem;width:2px;background:repeating-linear-gradient(var(--rule) 0 6px,transparent 6px 11px)}
+        .wp{position:relative;margin-bottom:3.2rem}.num{position:absolute;left:-2.6rem;top:0;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:600 .85rem 'JetBrains Mono',monospace}
+        .wp h2{font-size:1.65rem;margin-bottom:.3rem}.wp h3{font-size:1.2rem;margin:1.3rem 0 .4rem}.sub{color:var(--soft);font-style:italic}
+        .note{border:1px solid var(--rule);border-radius:6px;padding:.8rem 1rem;margin:1rem 0;font-size:.94rem}.note b{display:block;font:600 .68rem 'JetBrains Mono',monospace;margin-bottom:.2rem}
+        .tip{background:var(--wash);border-color:#e2c98a}.tip b{color:var(--deep)}
+        .win{background:var(--gw);border-color:#b9d8c5}.win b{color:var(--green)}
+        .watch{background:var(--rw);border-color:#e3b6ac}.watch b{color:var(--red)}
+        .win-c{overflow:hidden;margin:1rem 0;border-radius:10px;background:#1e1e1e;box-shadow:var(--sh)}
+        .hd{display:flex;align-items:center;padding:.45rem .75rem;background:#252526;border-bottom:1px solid #111}.hd span{color:#ccc;font:.72rem 'JetBrains Mono',monospace}
+        .hd button{margin-left:auto;padding:.2rem .55rem;border:1px solid #555;border-radius:4px;background:0;color:#ddd;font:.68rem 'JetBrains Mono',monospace;cursor:pointer}
+        pre{margin:0;padding:1rem 1.1rem;overflow-x:auto;color:#d4d4d4;font:.78rem/1.6 'JetBrains Mono',monospace;tab-size:4}
+        code{background:#e9e5da;padding:.1rem .3rem;border-radius:3px;font:.85em 'JetBrains Mono',monospace}
+        pre code{background:none;padding:0;border-radius:0;font:inherit;color:inherit}
+        .algo-section{background:linear-gradient(135deg, #fff9e6 0%, #ffe8cc 100%);border:2px solid var(--deep);border-radius:8px;padding:1.2rem 1.4rem;margin:1.5rem 0;box-shadow:0 2px 8px rgba(143,93,18,.12)}
+        .algo-section h4{color:var(--deep);font-family:'Newsreader',serif;font-size:1.1rem;margin:0 0 .8rem;font-weight:600}
+        .spoiler{margin:1rem 0;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+        .spoiler-header{padding:.8rem 1.1rem;background:#fafaf7;cursor:pointer;user-select:none;font-weight:600;display:flex;align-items:center;gap:.5rem}
+        .spoiler-header:hover{background:#f5f3ea}
+        .spoiler-header::before{content:"▶";display:inline-block;transition:transform .2s}
+        .spoiler-header.open::before{transform:rotate(90deg)}
+        .spoiler-content{max-height:0;overflow:hidden;transition:max-height .3s ease}
+        .spoiler-content.open{max-height:5000px}
+        .spoiler-inner{padding:1.1rem}
+        @media(max-width:700px){.wrap{padding:0 1rem 3rem}.num{left:-2.1rem;width:1.8rem;height:1.8rem}}
+    </style>
+</head>
+<body>
+    <div class="top">Решения декабрьских задач</div>
+    
+    <div class="wrap">
+        <div class="hero">
+            <h1>Сортировка и слияние</h1>
+            <p>Подробные решения с разбором алгоритмов</p>
+        </div>
+
+        <div class="trail">
+            <div class="wp">
+                <div class="num">1</div>
+                <h2>Задача 1: Чётные числа</h2>                
+                <div class="obj">
+                    <h3>Описание задачи</h3>
+                    <p>Прочитать два массива из файлов input1.txt и input2.txt, отсортировать их по возрастанию, выбрать чётные числа и записать в output.txt в порядке возрастания. Вычислить контрольную характеристику (хеш).</p>
+                </div>
+
+                <div class="obj">
+                    <h3>Декомпозиция решения</h3>
+                    <p><b>Шаг 1: Подсчёт элементов</b></p>
+                    <p>Открыть файл, прочитать числа, посчитать их количество. После подсчёта использовать <code>fseek</code> для возврата в начало файла.</p>
+                    
+                    <p><b>Шаг 2: Создание и заполнение массивов</b></p>
+                    <p>Создать два динамических массива с вычисленными размерами и снова прочитать числа из файлов.</p>
+                    
+                    <p><b>Шаг 3: Сортировка</b></p>
+                    <p>Отсортировать оба массива по возрастанию. Используем алгоритм <b>Bubble Sort</b> (сортировка пузырьком) — простой и наглядный для студентов.</p>
+                    
+                    <p><b>Шаг 4: Фильтрация и запись</b></p>
+                    <p>Пройти по отсортированным массивам, выбрать чётные числа (<code>число % 2 == 0</code>) и записать в output.txt. При одинаковых элементах приоритет у массива из input1.txt.</p>
+                    
+                    <p><b>Шаг 5: Вычисление хеша</b></p>
+                    <p>Для каждого элемента, попавшего в output.txt, вычислить произведение его индекса в исходном отсортированном массиве на индекс в итоговом массиве. Суммировать полученные значения.</p>
+                </div>
+
+                <div class="obj">
+                    <h3>Ключевые алгоритмы</h3>
+                    
+                    <div class="algo-section">
+                        <h4>🔄 Сортировка пузырьком (Bubble Sort):</h4>
+                        <img src="images/ПУЗЫРЬКОВАЯ СОРТИРОВКА.jpeg" style="width:100%;max-width:600px;border-radius:8px;margin:0.8rem 0;" alt="Алгоритм пузырьковой сортировки">
+                        <p style="margin:.6rem 0 1rem">Алгоритм: повторяем проход по массиву, сравниваем соседние элементы и меняем их местами, если они стоят не в том порядке. После каждого прохода наибольший элемент "всплывает" в конец массива.</p>
+                        <script type="text/x-c" data-f="bubble_sort.c">
+void bubbleSort(int* arr, int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+                        </script>
+                        <p style="margin:1rem 0 0;font-size:.9rem"><b>Сложность:</b> O(n²) | <b>Преимущество:</b> просто понять и реализовать</p>
+                    </div>
+
+                    <div class="algo-section">
+                        <h4>📄 Подсчёт элементов в файле:</h4>
+                        <img src="images/ДВУХПРОХОДНОЕ ЧТЕНИЕ ФАЙЛА.jpeg" style="width:100%;max-width:600px;border-radius:8px;margin:0.8rem 0;" alt="Двухпроходное чтение файла">
+                        <p style="margin:.6rem 0 1rem">Функция читает файл один раз, считает количество чисел, затем используется <code>fseek</code> для возврата в начало.</p>
+                        <script type="text/x-c" data-f="count_elements.c">
+int countElements(FILE* file) {
+    int count = 0;
+    int num;
+    while (fscanf(file, "%d", &num) == 1) {
+        count++;
+    }
+    return count;
+}
+
+int* readArray(const char* filename, int* size) {
+    FILE* file = fopen(filename, "r");
+    if (file == NULL) return NULL;
+    
+    *size = countElements(file);
+    if (*size == 0) {
+        fclose(file);
+        return NULL;
+    }
+    
+    fseek(file, 0, SEEK_SET);  // возврат в начало файла
+    int* arr = (int*)malloc(*size * sizeof(int));
+    
+    for (int i = 0; i < *size; i++) {
+        fscanf(file, "%d", &arr[i]);
+    }
+    fclose(file);
+    return arr;
+}
+                        </script>
+                    </div>
+
+                    <div class="algo-section">
+                        <h4>🔗 Двухуказательное слияние:</h4>
+                        <img src="images/ДВУХУКАЗАТЕЛЬНОЕ СЛИЯНИЕ С ФИЛЬТРАЦИЕЙ.jpeg" style="width:100%;max-width:600px;border-radius:8px;margin:0.8rem 0;" alt="Двухуказательное слияние с фильтрацией">
+                        <p style="margin:.6rem 0 1rem">Используем два указателя (i и j) на начало массивов. На каждой итерации берём наименьший элемент и продвигаем соответствующий указатель.</p>
+                        <pre style="background:#f0f0f0;border-radius:6px;padding:.8rem;margin:0;color:#333"><code style="color:#333">Принцип:
+  i = 0, j = 0
+  Пока i &lt; size1 или j &lt; size2:
+    Если arr1[i] &lt; arr2[j]:
+      Используем arr1[i], i++
+    Иначе:
+      Используем arr2[j], j++</code></pre>
+                    </div>
+                </div>
+
+                <div class="spoiler">
+                    <div class="spoiler-header">📝 Полное решение</div>
+                    <div class="spoiler-content">
+                        <div class="spoiler-inner">
+                            <script type="text/x-c" data-f="task1.c">
+#include <stdio.h>
+#include <stdlib.h>
+
+void bubbleSort(int* arr, int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+
+int countElements(FILE* file) {
+    int count = 0;
+    int num;
+    while (fscanf(file, "%d", &num) == 1) {
+        count++;
+    }
+    return count;
+}
+
+int* readArray(const char* filename, int* size) {
+    FILE* file = fopen(filename, "r");
+    if (file == NULL) return NULL;
+    
+    *size = countElements(file);
+    if (*size == 0) {
+        fclose(file);
+        return NULL;
+    }
+    
+    fseek(file, 0, SEEK_SET);
+    int* arr = (int*)malloc(*size * sizeof(int));
+    
+    for (int i = 0; i < *size; i++) {
+        if (fscanf(file, "%d", &arr[i]) != 1) {
+            fclose(file);
+            free(arr);
+            return NULL;
+        }
+    }
+    
+    fclose(file);
+    return arr;
+}
+
+int main() {
+    int size1, size2;
+    int* arr1 = readArray("input1.txt", &size1);
+    int* arr2 = readArray("input2.txt", &size2);
+    
+    if (arr1 == NULL) return -1;
+    if (arr2 == NULL) return -2;
+    
+    bubbleSort(arr1, size1);
+    bubbleSort(arr2, size2);
+    
+    FILE* out = fopen("output.txt", "w");
+    FILE* hashFile = fopen("hash.txt", "w");
+    
+    int i = 0, j = 0;
+    int outIdx = 0;
+    int hash1 = 0, hash2 = 0;
+    int first = 1;
+    
+    while (i < size1 || j < size2) {
+        int takeFromFirst = -1;
+        
+        if (i < size1 && j < size2) {
+            if (arr1[i] < arr2[j]) {
+                takeFromFirst = 1;
+            } else if (arr1[i] > arr2[j]) {
+                takeFromFirst = 0;
+            } else {
+                takeFromFirst = 1;
+            }
+        } else if (i < size1) {
+            takeFromFirst = 1;
+        } else {
+            takeFromFirst = 0;
+        }
+        
+        if (takeFromFirst == 1) {
+            if (arr1[i] % 2 == 0) {
+                if (!first) fprintf(out, " ");
+                fprintf(out, "%d", arr1[i]);
+                hash1 += i * outIdx;
+                outIdx++;
+                first = 0;
+            }
+            i++;
+        } else {
+            if (arr2[j] % 2 == 0) {
+                if (!first) fprintf(out, " ");
+                fprintf(out, "%d", arr2[j]);
+                hash2 += j * outIdx;
+                outIdx++;
+                first = 0;
+            }
+            j++;
+        }
+    }
+    
+    fprintf(hashFile, "%d %d", hash1, hash2);
+    
+    fclose(out);
+    fclose(hashFile);
+    free(arr1);
+    free(arr2);
+    
+    return 0;
+}
+            </script>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="note win">
+                    <b>💡 Пояснение к решению</b>
+                    <p><b>countElements:</b> проходит по файлу и считает числа, не заполняя память</p>
+                    <p><b>bubbleSort:</b> классический пузырьковый алгоритм — сравнивает соседей и меняет их местами</p>
+                    <p><b>Слияние:</b> используем два указателя i и j, всегда берём меньший элемент, отдавая приоритет arr1 при равенстве</p>
+                    <p><b>Хеш:</b> для каждого выбранного элемента умножаем его исходный индекс на текущий индекс в результате</p>
+                </div>
+
+                <div class="note watch">
+                    <b>⚠️ Частые ошибки</b>
+                    <p>❌ Забыли вызвать <code>fseek</code> перед вторым чтением → файловый указатель остался в конце</p>
+                    <p>❌ Используете <code>qsort</code> вместо собственной сортировки → теряется понимание алгоритма</p>
+                    <p>❌ Некорректно обрабатываете равные элементы → неправильный приоритет между массивами</p>
+                    <p>❌ Неправильно вычисляют хеш → индексы или произведение смешаны</p>
+                </div>
+            </div>
+
+            <div class="wp">
+                <div class="num">2</div>
+                <h2>Задача 2: Взаимнопростые с числом</h2>                
+                <div class="obj">
+                    <h3>Описание задачи</h3>
+                    <p>Прочитать два массива, отсортировать их по убыванию, выбрать элементы, взаимнопростые с числом 8176234, записать в output.txt в порядке убывания. Вычислить контрольную характеристику.</p>
+                </div>
+
+                <div class="obj">
+                    <h3>Декомпозиция решения</h3>
+                    <p><b>Шаг 1: Подсчёт элементов (как в задаче 1)</b></p>
+                    <p>Используем ту же функцию <code>countElements</code> с <code>fseek</code>.</p>
+                    
+                    <p><b>Шаг 2: Создание и заполнение массивов</b></p>
+                    <p>Используем ту же функцию <code>readArray</code>.</p>
+                    
+                    <p><b>Шаг 3: Сортировка по убыванию</b></p>
+                    <p>Модифицируем <code>bubbleSort</code> для убывания: меняем условие <code>arr[j] > arr[j+1]</code> на <code>arr[j] < arr[j+1]</code>.</p>
+                    
+                    <p><b>Шаг 4: Проверка взаимной простоты</b></p>
+                    <p>Два числа взаимнопросты, если их наибольший общий делитель (НОД) равен 1. Используем алгоритм Евклида: <code>gcd(a, b) = gcd(b, a % b)</code> до б = 0.</p>
+                    
+                    <p><b>Шаг 5: Фильтрация и запись</b></p>
+                    <p>Пройти по отсортированным массивам (убывание), выбрать элементы, где <code>gcd(элемент, 8176234) == 1</code>, записать в output.txt.</p>
+                </div>
+
+                <div class="obj">
+                    <h3>Ключевые алгоритмы</h3>
+                    
+                    <div class="algo-section">
+                        <h4>🔄 Сортировка по убыванию (Bubble Sort Descending):</h4>
+                        <p style="margin:.6rem 0 1rem">Модифицируем условие bubbleSort: вместо <code>arr[j] &gt; arr[j+1]</code> используем <code>arr[j] &lt; arr[j+1]</code> для получения убывания.</p>
+                        <script type="text/x-c" data-f="bubble_sort_desc.c">
+void bubbleSortDesc(int* arr, int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] < arr[j + 1]) {  // обратное условие
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+                        </script>
+                    </div>
+
+                    <div class="algo-section">
+                        <h4>🔢 Алгоритм Евклида (вычисление НОД):</h4>
+                        <img src="images/АЛГОРИТМ ЕВКЛИДА ДЛЯ НАХОЖДЕНИЯ НОД.jpeg" style="width:100%;max-width:600px;border-radius:8px;margin:0.8rem 0;" alt="Алгоритм Евклида для нахождения НОД">
+                        <p style="margin:.6rem 0 1rem">Вычисляем наибольший общий делитель двух чисел. Два числа взаимнопросты, если их НОД = 1.</p>
+                        <script type="text/x-c" data-f="gcd.c">
+int gcd(int a, int b) {
+    a = abs(a);
+    b = abs(b);
+    while (b) {
+        int temp = b;
+        b = a % b;
+        a = temp;
+    }
+    return a;
+}
+
+int areCoprime(int a, int b) {
+    return gcd(a, b) == 1;
+}
+                        </script>
+                        <p style="margin:1rem 0 0;font-size:.9rem"><b>Пример:</b> gcd(18, 12) → 18 % 12 = 6 → 12 % 6 = 0 → <b>НОД = 6</b></p>
+                    </div>
+
+                    <div class="algo-section">
+                        <h4>✓ Проверка взаимной простоты:</h4>
+                        <pre style="background:#f0f0f0;border-radius:6px;padding:.8rem;margin:0;color:#333"><code style="color:#333">Два числа взаимнопросты ⟺ gcd(a, b) = 1
+
+Пример: числа 7 и 8176234
+  gcd(7, 8176234) = 1  → 7 взаимнопросто с 8176234 ✓
+  
+8176234 = 2 × 3 × 29 × 47 × 1009
+Числа, НЕ взаимнопросты: делятся на 2, 3, 29, 47, или 1009</code></pre>
+                    </div>
+                </div>
+
+                <div class="spoiler">
+                    <div class="spoiler-header">📝 Полное решение</div>
+                    <div class="spoiler-content">
+                        <div class="spoiler-inner">
+                            <script type="text/x-c" data-f="task2.c">
+#include <stdio.h>
+#include <stdlib.h>
+
+void bubbleSortDesc(int* arr, int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] < arr[j + 1]) {
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+
+int countElements(FILE* file) {
+    int count = 0;
+    int num;
+    while (fscanf(file, "%d", &num) == 1) {
+        count++;
+    }
+    return count;
+}
+
+int* readArray(const char* filename, int* size) {
+    FILE* file = fopen(filename, "r");
+    if (file == NULL) return NULL;
+    
+    *size = countElements(file);
+    if (*size == 0) {
+        fclose(file);
+        return NULL;
+    }
+    
+    fseek(file, 0, SEEK_SET);
+    int* arr = (int*)malloc(*size * sizeof(int));
+    
+    for (int i = 0; i < *size; i++) {
+        if (fscanf(file, "%d", &arr[i]) != 1) {
+            fclose(file);
+            free(arr);
+            return NULL;
+        }
+    }
+    
+    fclose(file);
+    return arr;
+}
+
+int gcd(int a, int b) {
+    a = abs(a);
+    b = abs(b);
+    while (b) {
+        int temp = b;
+        b = a % b;
+        a = temp;
+    }
+    return a;
+}
+
+int areCoprime(int a, int b) {
+    return gcd(a, b) == 1;
+}
+
+int main() {
+    int size1, size2;
+    int* arr1 = readArray("input1.txt", &size1);
+    int* arr2 = readArray("input2.txt", &size2);
+    
+    if (arr1 == NULL) return -1;
+    if (arr2 == NULL) return -2;
+    
+    bubbleSortDesc(arr1, size1);
+    bubbleSortDesc(arr2, size2);
+    
+    int magic = 8176234;
+    
+    FILE* out = fopen("output.txt", "w");
+    FILE* hashFile = fopen("hash.txt", "w");
+    
+    int i = 0, j = 0;
+    int outIdx = 0;
+    int hash1 = 0, hash2 = 0;
+    int first = 1;
+    
+    while (i < size1 || j < size2) {
+        int takeFromFirst = -1;
+        
+        if (i < size1 && j < size2) {
+            if (arr1[i] > arr2[j]) {
+                takeFromFirst = 1;
+            } else if (arr1[i] < arr2[j]) {
+                takeFromFirst = 0;
+            } else {
+                takeFromFirst = 1;
+            }
+        } else if (i < size1) {
+            takeFromFirst = 1;
+        } else {
+            takeFromFirst = 0;
+        }
+        
+        if (takeFromFirst == 1) {
+            if (areCoprime(arr1[i], magic)) {
+                if (!first) fprintf(out, " ");
+                fprintf(out, "%d", arr1[i]);
+                hash1 += i * outIdx;
+                outIdx++;
+                first = 0;
+            }
+            i++;
+        } else {
+            if (areCoprime(arr2[j], magic)) {
+                if (!first) fprintf(out, " ");
+                fprintf(out, "%d", arr2[j]);
+                hash2 += j * outIdx;
+                outIdx++;
+                first = 0;
+            }
+            j++;
+        }
+    }
+    
+    fprintf(hashFile, "%d %d", hash1, hash2);
+    
+    fclose(out);
+    fclose(hashFile);
+    free(arr1);
+    free(arr2);
+    
+    return 0;
+}
+            </script>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="note win">
+                    <b>💡 Пояснение к решению</b>
+                    <p><b>bubbleSortDesc:</b> сортировка пузырьком с обратным условием — получаем убывание</p>
+                    <p><b>gcd:</b> классический алгоритм Евклида, работаем с абсолютными значениями</p>
+                    <p><b>areCoprime:</b> проверка взаимной простоты — результат НОД должен быть 1</p>
+                    <p><b>Слияние:</b> аналогично задаче 1, но с убыванием и другим критерием отбора</p>
+                </div>
+
+                <div class="note watch">
+                    <b>⚠️ Частые ошибки</b>
+                    <p>❌ Забыли изменить условие в bubbleSort на "&lt;" → массив сортируется по возрастанию</p>
+                    <p>❌ Неправильно реализовали НОД → не обработали отрицательные числа</p>
+                    <p>❌ Перепутали условие проверки → выбрали не взаимнопростые, а делящиеся нацело</p>
+                    <p>❌ Неправильная индексация при подсчёте хеша → используете индекс из результата вместо исходного</p>
+                </div>
+
+                <div class="note tip">
+                    <b>🎓 Факт о числе 8176234</b>
+                    <p>8176234 = 2 × 3 × 29 × 47 × 1009</p>
+                    <p>Числа, взаимнопростые с этим числом — это числа, которые не делятся ни на 2, ни на 3, ни на 29, ни на 47, ни на 1009.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="obj" style="margin-top: 3rem">
+            <h3>Общие выводы</h3>
+            <p><b>Что мы изучили:</b></p>
+            <ul style="margin: .5rem 0 0 1.5rem">
+                <li>Работа с файлами: чтение, подсчёт элементов, использование <code>fseek</code></li>
+                <li>Динамическое выделение памяти на основе прочитанных данных</li>
+                <li>Сортировка пузырьком по возрастанию и убыванию</li>
+                <li>Двухуказательное слияние отсортированных массивов</li>
+                <li>Алгоритм Евклида для вычисления НОД</li>
+                <li>Фильтрация элементов по различным критериям</li>
+                <li>Обработка ошибок и возврат правильных кодов завершения</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.spoiler-header').forEach(header => {
+            header.addEventListener('click', function() {
+                const content = this.nextElementSibling;
+                this.classList.toggle('open');
+                content.classList.toggle('open');
+            });
+        });
+
+        document.querySelectorAll('script[type="text/x-c"]').forEach((source) => {
+            const code = source.textContent.replace(/^\n/, '');
+            const windowElement = document.createElement('div');
+            windowElement.className = 'win-c';
+
+            const header = document.createElement('div');
+            header.className = 'hd';
+
+            const filename = document.createElement('span');
+            filename.textContent = source.dataset.f || 'code.c';
+            header.append(filename);
+
+            const copyButton = document.createElement('button');
+            copyButton.type = 'button';
+            copyButton.textContent = 'Копировать';
+            copyButton.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(code);
+                    copyButton.textContent = 'Готово';
+                } catch {
+                    copyButton.textContent = 'Не удалось';
+                }
+                window.setTimeout(() => {
+                    copyButton.textContent = 'Копировать';
+                }, 1200);
+            });
+            header.append(copyButton);
+
+            const pre = document.createElement('pre');
+            const codeElement = document.createElement('code');
+            codeElement.textContent = code;
+            pre.append(codeElement);
+
+            windowElement.append(header, pre);
+            source.replaceWith(windowElement);
+        });
+    </script>
+</body>
+</html>
