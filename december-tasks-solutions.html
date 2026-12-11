@@ -207,6 +207,7 @@ int main() {
     int* arr1 = readArray("input1.txt", &size1);
     int* arr2 = readArray("input2.txt", &size2);
     
+    if (arr1 == NULL && arr2 == NULL) return -3;
     if (arr1 == NULL) return -1;
     if (arr2 == NULL) return -2;
     
@@ -446,6 +447,7 @@ int main() {
     int* arr1 = readArray("input1.txt", &size1);
     int* arr2 = readArray("input2.txt", &size2);
     
+    if (arr1 == NULL && arr2 == NULL) return -3;
     if (arr1 == NULL) return -1;
     if (arr2 == NULL) return -2;
     
@@ -550,6 +552,15 @@ int main() {
                 <li>Фильтрация элементов по различным критериям</li>
                 <li>Обработка ошибок и возврат правильных кодов завершения</li>
             </ul>
+
+            <p style="margin-top: 1.5rem"><b>📋 Коды завершения программы:</b></p>
+            <ul style="margin: .5rem 0 0 1.5rem">
+                <li><code>0</code> — успешное выполнение, оба файла прочитаны и обработаны</li>
+                <li><code>-1</code> — ошибка: не удалось открыть или прочитать <code>input1.txt</code></li>
+                <li><code>-2</code> — ошибка: не удалось открыть или прочитать <code>input2.txt</code></li>
+                <li><code>-3</code> — ошибка: не удалось открыть или прочитать <b>оба файла одновременно</b></li>
+            </ul>
+            <p style="margin-top: 1rem; font-size: 0.9rem; color: #666"><b>⚠️ Порядок проверки:</b> Сначала проверяется условие "оба файла ошибочны" (-3), затем первый файл (-1), затем второй файл (-2).</p>
         </div>
     </div>
 
